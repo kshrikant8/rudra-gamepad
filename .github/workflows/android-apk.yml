@@ -15,6 +15,10 @@ jobs:
     name: Build RUDRA Remote APK
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -25,8 +29,16 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # GitHub-hosted Ubuntu runners already include an Android SDK.
+      # Avoid setup-android here: its sdkmanager bootstrap failed on this runner.
+      - name: Verify preinstalled Android SDK
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms"
+          test -d "$ANDROID_HOME/build-tools"
+          ls -1 "$ANDROID_HOME/platforms" | tail -n 10
+          ls -1 "$ANDROID_HOME/build-tools" | tail -n 10
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
