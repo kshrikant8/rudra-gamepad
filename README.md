@@ -71,3 +71,7 @@ The two turning systems are independent: differential pivot uses Motor A and Mot
 ## Bluetooth
 
 The app uses Bluetooth Classic Serial Port Profile (SPP), matching the ESP32 Arduino `BluetoothSerial` library. Pair the ESP32 in Android settings before connecting in the app.
+
+### Kotlin pointer-input compatibility fix
+
+The gamepad refresh loop now runs in a child coroutine while pointer events are awaited directly in the gesture scope. This fixes the `Restricted suspending functions` errors reported by `compileDebugKotlin`.

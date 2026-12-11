@@ -484,15 +484,22 @@ private fun GameKey(
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         send(press[0])
+                        // Refresh held commands from a child coroutine. Pointer events remain
+                        // in the gesture scope, avoiding restricted-suspension compiler errors.
+                        val refreshJob = launch {
+                            while (true) {
+                                kotlinx.coroutines.delay(180)
+                                send(press[0])
+                            }
+                        }
                         try {
                             var held = true
                             while (held) {
-                                kotlinx.coroutines.withTimeoutOrNull(180) {
-                                    val event = awaitPointerEvent()
-                                    held = event.changes.any { it.pressed }
-                                } ?: send(press[0])
+                                val event = awaitPointerEvent()
+                                held = event.changes.any { it.pressed }
                             }
                         } finally {
+                            refreshJob.cancel()
                             send(release[0])
                         }
                     }
