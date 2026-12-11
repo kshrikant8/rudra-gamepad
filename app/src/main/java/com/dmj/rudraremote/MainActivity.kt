@@ -467,6 +467,20 @@ private fun GameKey(
         !enabled -> Color(0xFF283447)
         else -> Color(0xFF304966)
     }
+
+    // Compose owns the repeat loop. The pointer-input scope only tracks press/release,
+    // so no CoroutineScope.launch call is needed inside AwaitPointerEventScope.
+    var isPressed by remember(press, release) { mutableStateOf(false) }
+
+    LaunchedEffect(isPressed, enabled, press) {
+        if (enabled && isPressed) {
+            while (true) {
+                send(press[0])
+                kotlinx.coroutines.delay(180)
+            }
+        }
+    }
+
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(if (large) 23.dp else 19.dp))
@@ -478,20 +492,16 @@ private fun GameKey(
                     )
                 )
             )
-            .border(1.dp, if (enabled) Color(0xFF617F9F) else Color(0xFF3A4658), RoundedCornerShape(if (large) 23.dp else 19.dp))
+            .border(
+                1.dp,
+                if (enabled) Color(0xFF617F9F) else Color(0xFF3A4658),
+                RoundedCornerShape(if (large) 23.dp else 19.dp)
+            )
             .pointerInput(enabled, press, release) {
                 if (enabled) {
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
-                        send(press[0])
-                        // Refresh held commands from a child coroutine. Pointer events remain
-                        // in the gesture scope, avoiding restricted-suspension compiler errors.
-                        val refreshJob = launch {
-                            while (true) {
-                                kotlinx.coroutines.delay(180)
-                                send(press[0])
-                            }
-                        }
+                        isPressed = true
                         try {
                             var held = true
                             while (held) {
@@ -499,7 +509,7 @@ private fun GameKey(
                                 held = event.changes.any { it.pressed }
                             }
                         } finally {
-                            refreshJob.cancel()
+                            isPressed = false
                             send(release[0])
                         }
                     }

@@ -75,3 +75,8 @@ The app uses Bluetooth Classic Serial Port Profile (SPP), matching the ESP32 Ard
 ### Kotlin pointer-input compatibility fix
 
 The gamepad refresh loop now runs in a child coroutine while pointer events are awaited directly in the gesture scope. This fixes the `Restricted suspending functions` errors reported by `compileDebugKotlin`.
+
+
+### Gamepad repeat-loop correction
+
+The gamepad no longer launches a child coroutine from Compose's restricted pointer-event scope. A Compose `LaunchedEffect` repeats the active command every 180 ms while the button is held; the pointer gesture sends the corresponding release command when lifted or cancelled. This keeps the ESP32 drive watchdog refreshed without the Kotlin restricted-suspension compiler error.
