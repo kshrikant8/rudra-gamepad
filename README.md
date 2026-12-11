@@ -7,6 +7,10 @@ Native Android Bluetooth Classic (SPP) gamepad for the RUDRA ESP32 robot, with a
 The app uses a refined iOS-inspired visual language: deep graphite surfaces, translucent layered panels, rounded controls, restrained blue accents, clear connection status, and a dedicated emergency-stop control. It remains a native Android app built with Kotlin and Jetpack Compose.
 
 ## GitHub Actions: automatic APK build
+### Android SDK setup note
+
+The workflow uses the Android SDK preinstalled on GitHub-hosted Ubuntu runners. It deliberately does not run `android-actions/setup-android`, because that step's sdkmanager bootstrap was failing with a command-line-tools version mismatch in the previous run.
+
 
 This repository includes `.github/workflows/android-apk.yml`.
 
